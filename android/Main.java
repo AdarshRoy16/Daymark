@@ -8,6 +8,8 @@ import android.widget.Toast;
 import java.io.*;
 
 public final class Main extends Activity {
+    private Sync sync;
+    @Override protected void onDestroy(){ if(sync!=null) sync.close(); super.onDestroy(); }
     private ValueCallback<Uri[]> chooser;
     private String pending;
     private static final String HOST = "appassets.androidplatform.net";
@@ -32,6 +34,8 @@ public final class Main extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
+        sync=new Sync(web);
+        web.addJavascriptInterface(sync,"DaymarkSync");
         web.addJavascriptInterface(new Backup(),"Daymark");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){ return true; }
@@ -53,7 +57,7 @@ public final class Main extends Activity {
                     try{return new WebResourceResponse(mime,null,getAssets().open(path.substring(1)));}
                     catch(IOException ignored){}
                 }
-                return null;
+                return new WebResourceResponse("text/plain","utf-8",new ByteArrayInputStream(new byte[0]));
             }
         });
         web.setWebChromeClient(new WebChromeClient(){

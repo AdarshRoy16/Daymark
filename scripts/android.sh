@@ -13,7 +13,7 @@ mkdir -p "$tmp/res/drawable" "$tmp/classes"
 cp dist/192.png "$tmp/res/drawable/launcher.png"
 "$tools/aapt2" compile --dir "$tmp/res" -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest android/AndroidManifest.xml -A dist -o "$tmp/base.apk" "$tmp/res.zip"
-javac --release 8 -cp "$platform" -d "$tmp/classes" android/Main.java
+javac --release 8 -cp "$platform" -d "$tmp/classes" android/Main.java android/Sync.java
 "$tools/d8" --min-api 26 --lib "$platform" --output "$tmp" "$tmp"/classes/com/adarshroy/daymark/*.class
 (cd "$tmp" && zip -q base.apk classes.dex)
 "$tools/zipalign" -f 4 "$tmp/base.apk" "$tmp/aligned.apk"

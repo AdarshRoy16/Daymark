@@ -11,7 +11,8 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(4000);
     page.on("pageerror", (e) => console.log(e));
-    await page.goto("http://127.0.0.1:4173/");
+    await context.route("**/api/**", (route) => route.abort());
+    await page.goto("http://127.0.0.1:4192/");
     await page.waitForSelector("h1");
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
@@ -62,7 +63,7 @@ try {
       await click("Clear planner");
       await click("Clear all");
       await nav("Settings");
-      await page.locator('input[type="file"]').setInputFiles(saved);
+      await page.locator('input[type="file"]').last().setInputFiles(saved);
       await click("Restore");
       await page.getByText("Research", { exact: true }).first().waitFor();
       await page.evaluate(() => navigator.serviceWorker.ready);

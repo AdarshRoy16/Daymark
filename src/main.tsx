@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { SyncPanel } from "./sync.tsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -137,6 +138,23 @@ function App({ initial }: { initial: Data }) {
   const dialog = useRef<HTMLDialogElement>(null),
     previous = useRef(today);
   const [deleting, removeType] = useState<Modal>("Task");
+  useEffect(() => {
+    function onStorage(e: StorageEvent) {
+      if (
+        e.key === storage &&
+        e.newValue &&
+        localStorage.getItem(storage) === e.newValue
+      ) {
+        try {
+          set(restore(e.newValue));
+        } catch {
+          fail(true);
+        }
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const timer = d.timer,
     left = remaining(timer, now);
   const update = (patch: Partial<Data>) => set((old) => ({ ...old, ...patch }));
@@ -832,9 +850,9 @@ function App({ initial }: { initial: Data }) {
         </label>
         <h3>Data & backup</h3>
         <p>
-          Data stays on this device. Export a backup before clearing your
-          browser, removing Daymark or changing devices. Importing replaces the
-          entire plan.
+          Paired devices share planner changes. Export a backup before clearing
+          your browser, removing Daymark or changing devices. Importing replaces
+          the entire plan on all synced devices.
         </p>
         <div className="flex wrap">
           <button className="primary" onClick={download}>
@@ -967,6 +985,13 @@ function App({ initial }: { initial: Data }) {
         </button>
       </aside>
       <main>
+        <SyncPanel
+          data={d}
+          apply={set}
+          visible={page === 8}
+          editing={!!modal}
+          settings={() => go(8)}
+        />
         {storageError && (
           <p role="alert">
             Storage unavailable. Export a backup now to keep your changes.
@@ -1170,8 +1195,8 @@ function App({ initial }: { initial: Data }) {
             )}
             {["Sample", "Reset", "Restore"].includes(modal) && (
               <p>
-                This replaces all current planner data, including your edits.
-                Export a backup in Settings first if you want to keep it.
+                This replaces planner data on all synced devices, including your
+                edits. Export a backup in Settings first if you want to keep it.
               </p>
             )}
             {error && <p className="danger">{error}</p>}
